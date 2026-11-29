@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ops Map, field service dashboard</title>
+  <meta name="description" content="A live dispatch dashboard for a local service business: jobs on a real street map, crews moving, revenue and on-time rate. Sample data. Built by Chase Builds.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a120d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c8f560'/%3E%3Cpath d='M9 21l5-10 4 7 2-3 3 6' fill='none' stroke='%230a120d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <section class="map" id="map" aria-label="Service area map">
+      <svg id="mapSvg" class="map-svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="overlay" id="overlay"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <div class="layers glass" role="group" aria-label="Map layers">
+        <button class="chip on" type="button" data-layer="jobs" aria-pressed="true">Jobs</button>
+        <button class="chip on" type="button" data-layer="crews" aria-pressed="true">Crews</button>
+        <button class="chip" type="button" data-layer="heat" aria-pressed="false">Revenue</button>
+        <button class="chip" type="button" data-layer="roads" aria-pressed="false">Main roads</button>
+      </div>
+
+      <p class="scale mono" aria-hidden="true"><span></span>500 m</p>
+      <p class="credit mono">Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &middot; Sample data</p>
+    </section>
+
+    <header class="top glass">
+      <a class="brand" href="https://github.com/chasebuilds/ops-map-dashboard" aria-label="Ops Map on GitHub">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 21l5-10 4 7 2-3 3 6"/></svg></span>
+        <span>Ops Map<span class="dot">.</span></span>
+      </a>
+      <label class="search">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="sr">Search jobs</span>
+        <input id="search" type="search" placeholder="Search jobs, crews, tasks" autocomplete="off">
+        <span class="count mono" id="searchCount" aria-live="polite"></span>
+      </label>
+      <div class="who">
+        <span class="live mono"><i></i>Live</span>
+        <span class="avatar" aria-hidden="true">DS</span>
+        <span class="who-text"><b>Dispatch</b><small>Sample Co. &middot; Pikeville, KY</small></span>
+      </div>
+    </header>
+
+    <nav class="rail glass" aria-label="Views">
+      <button type="button" class="nav on" data-view="overview" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span></button>
+      <button type="button" class="nav" data-view="jobs" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Jobs</span></button>
+      <button type="button" class="nav" data-view="crews" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><span>Crews</span></button>
+      <button type="button" class="nav" data-view="messages" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Messages</span><em class="badge" id="msgBadge">3</em></button>
+    </nav>
+
+    <aside class="side glass" id="side" aria-live="polite"></aside>
+
+    <article class="detail glass" id="detail" aria-live="polite"></article>
+
+    <section class="dock">
+      <div class="card glass mix">
+        <header><h2>Job mix</h2><p>Today, by type</p></header>
+        <div class="mix-body">
+          <svg class="ring" id="ring" viewBox="0 0 160 160" aria-hidden="true"></svg>
+          <ul class="legend" id="legend"></ul>
+        </div>
+      </div>
+      <div class="card glass rev">
+        <header>
+          <div><h2>Revenue</h2><p id="revSub">Invoiced per week</p></div>
+          <div class="seg" role="group" aria-label="Revenue range">
+            <button type="button" class="on" data-weeks="12" aria-pressed="true">12 wk</button>
+            <button type="button" data-weeks="6" aria-pressed="false">6 wk</button>
+          </div>
+        </header>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="nojs">This demo needs JavaScript to draw the map.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

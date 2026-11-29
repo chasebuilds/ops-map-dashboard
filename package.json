@@ -1,0 +1,12 @@
+{
+  "name": "ops-map-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live dispatch dashboard for a local service business: jobs on a real street map, crews moving, revenue and on-time rate.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8811"
+  }
+}
